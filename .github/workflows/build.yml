@@ -1,0 +1,36 @@
+name: APK Derle
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Kodu indir
+        uses: actions/checkout@v6
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Gradle 8.9 kur
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: '8.9'
+
+      - name: APK derle
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+
+      - name: APK dosyasını yükle
+        uses: actions/upload-artifact@v7
+        with:
+          name: HesapMakinesi-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
